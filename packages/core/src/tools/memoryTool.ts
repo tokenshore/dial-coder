@@ -73,11 +73,14 @@ Do NOT use this tool:
 
 export const DIAL_CONFIG_DIR = '.dial';
 export const DEFAULT_CONTEXT_FILENAME = 'DIAL.md';
+export const DEFAULT_CONTEXT_FILENAMES = [DEFAULT_CONTEXT_FILENAME, 'AGENTS.md'];
 export const MEMORY_SECTION_HEADER = '## Dial Added Memories';
 
-// This variable will hold the currently configured filename for DIAL.md context files.
-// It defaults to DEFAULT_CONTEXT_FILENAME but can be overridden by setGeminiMdFilename.
-let currentGeminiMdFilename: string | string[] = DEFAULT_CONTEXT_FILENAME;
+// Keep DIAL.md first: save_memory writes to the first configured filename.
+// AGENTS.md is loaded as additional project context by default.
+let currentGeminiMdFilename: string | string[] = [
+  ...DEFAULT_CONTEXT_FILENAMES,
+];
 
 export function setGeminiMdFilename(newFilename: string | string[]): void {
   if (Array.isArray(newFilename)) {
@@ -98,7 +101,7 @@ export function getCurrentGeminiMdFilename(): string {
 
 export function getAllGeminiMdFilenames(): string[] {
   if (Array.isArray(currentGeminiMdFilename)) {
-    return currentGeminiMdFilename;
+    return [...currentGeminiMdFilename];
   }
   return [currentGeminiMdFilename];
 }
