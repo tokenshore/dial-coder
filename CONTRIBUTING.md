@@ -151,7 +151,7 @@ To run the integration tests, use the following command:
 npm run test:e2e
 ```
 
-For more detailed information on the integration testing framework, please see the [Integration Tests documentation](./docs/integration-tests.md).
+For more detailed information on the integration testing framework, please see the [Integration Tests documentation](./docs/development/integration-tests.md).
 
 ### Linting and Preflight Checks
 
@@ -198,7 +198,7 @@ npm run lint
 ### Coding Conventions
 
 - Please adhere to the coding style, patterns, and conventions used throughout the existing codebase.
-- Consult [DIAL.md](https://github.com/tokenshore/dial-coder/blob/main/DIAL.md) (typically found in the project root) for specific instructions related to AI-assisted development, including conventions for React, comments, and Git usage.
+- Consult [AGENTS.md](./AGENTS.md) in the project root for specific instructions related to AI-assisted development, including conventions for React, comments, and Git usage.
 - **Imports:** Pay special attention to import paths. The project uses ESLint to enforce restrictions on relative imports between packages.
 
 ### Project Structure
@@ -206,10 +206,11 @@ npm run lint
 - `packages/`: Contains the individual sub-packages of the project.
   - `cli/`: The command-line interface.
   - `core/`: The core backend logic for the Dial Coder.
-- `docs/`: Contains all project documentation.
+- `docs/`: Contains developer and internal project documentation.
+- `documentation/`: Contains user-facing documentation (MkDocs).
 - `scripts/`: Utility scripts for building, testing, and development tasks.
 
-For more detailed architecture, see `docs/architecture.md`.
+For more detailed architecture, see `docs/development/architecture.md`.
 
 ## Debugging
 
@@ -275,7 +276,7 @@ Container-based sandboxing mounts the project directory (and system temp directo
 
 #### Proxied Networking
 
-All sandboxing methods, including macOS Seatbelt using `*-proxied` profiles, support restricting outbound network traffic through a custom proxy server that can be specified as `DIAL_SANDBOX_PROXY_COMMAND=<command>`, where `<command>` must start a proxy server that listens on `:::8877` for relevant requests. See `docs/examples/proxy-script.md` for a minimal proxy that only allows `HTTPS` connections to `example.com:443` (e.g. `curl https://example.com`) and declines all other requests. The proxy is started and stopped automatically alongside the sandbox.
+All sandboxing methods, including macOS Seatbelt using `*-proxied` profiles, support restricting outbound network traffic through a custom proxy server that can be specified as `DIAL_SANDBOX_PROXY_COMMAND=<command>`, where `<command>` must start a proxy server that listens on `:::8877` for relevant requests. See `documentation/docs/reference/proxy-script.md` for a minimal proxy that only allows `HTTPS` connections to `example.com:443` (e.g. `curl https://example.com`) and declines all other requests. The proxy is started and stopped automatically alongside the sandbox.
 
 ## Manual Publish
 
