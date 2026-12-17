@@ -82,6 +82,36 @@ Set the UI theme:
 
 ---
 
+### Project Instructions and Context Files
+
+By default, Dial Coder loads both `DIAL.md` and `AGENTS.md` as project context, in that order. Keeping `DIAL.md` first preserves Dial-specific instructions when a repository contains both files.
+
+The `save_memory` tool writes to the first configured filename. With the defaults, memories are saved to `DIAL.md`, not `AGENTS.md`.
+
+To use a custom context filename instead of the default list, set `context.fileName` in `settings.json`:
+
+```json
+{
+  "context": {
+    "fileName": "PROJECT_CONTEXT.md"
+  }
+}
+```
+
+You can also provide an ordered list of filenames:
+
+```json
+{
+  "context": {
+    "fileName": ["PROJECT_CONTEXT.md", "AGENTS.md"]
+  }
+}
+```
+
+When `context.fileName` is explicitly set, it replaces the default `DIAL.md` and `AGENTS.md` list. The first configured filename is also the destination used by `save_memory`.
+
+---
+
 ## Full Settings Reference
 
 ### General

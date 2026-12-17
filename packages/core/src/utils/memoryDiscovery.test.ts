@@ -12,6 +12,9 @@ import { loadServerHierarchicalMemory } from './memoryDiscovery.js';
 import {
   setGeminiMdFilename,
   DEFAULT_CONTEXT_FILENAME,
+  DEFAULT_CONTEXT_FILENAMES,
+  getCurrentGeminiMdFilename,
+  getAllGeminiMdFilenames,
 } from '../tools/memoryTool.js';
 import { FileDiscoveryService } from '../services/fileDiscoveryService.js';
 import { DIAL_DIR } from './paths.js';
@@ -48,6 +51,7 @@ describe('loadServerHierarchicalMemory', () => {
     );
 
     vi.resetAllMocks();
+    setGeminiMdFilename(DEFAULT_CONTEXT_FILENAMES);
     // Set environment variables to indicate test environment
     vi.stubEnv('NODE_ENV', 'test');
     vi.stubEnv('VITEST', 'true');
@@ -60,8 +64,8 @@ describe('loadServerHierarchicalMemory', () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
-    // Some tests set this to a different value.
-    setGeminiMdFilename(DEFAULT_CONTEXT_FILENAME);
+    // Restore the default ordered filenames after tests that set an override.
+    setGeminiMdFilename(DEFAULT_CONTEXT_FILENAMES);
     // Clean up the temporary directory to prevent resource leaks.
     // Use maxRetries option for robust cleanup without race conditions
     await fsPromises.rm(testRootDir, {
@@ -134,6 +138,122 @@ describe('loadServerHierarchicalMemory', () => {
       memoryContent: '',
       fileCount: 0,
     });
+  });
+
+
+  it('loads AGENTS.md when it is the only default project context file', async () => {
+    const agentsFile = await createTestFile(
+      path.join(projectRoot, 'AGENTS.md'),
+      'Agent instructions',
+    );
+
+    const result = await loadServerHierarchicalMemory(
+      cwd,
+      [],
+      false,
+      new FileDiscoveryService(projectRoot),
+      [],
+      DEFAULT_FOLDER_TRUST,
+    );
+
+    expect(result.fileCount).toBe(1);
+    expect(result.memoryContent).toContain(
+      path.relative(cwd, agentsFile).toString(),
+    );
+    expect(result.memoryContent).toContain('Agent instructions');
+  });
+
+  it('loads DIAL.md when it is the only default project context file', async () => {
+    const dialFile = await createTestFile(
+      path.join(projectRoot, DEFAULT_CONTEXT_FILENAME),
+      'Dial-specific instructions',
+    );
+
+    const result = await loadServerHierarchicalMemory(
+      cwd,
+      [],
+      false,
+      new FileDiscoveryService(projectRoot),
+      [],
+      DEFAULT_FOLDER_TRUST,
+    );
+
+    expect(result.fileCount).toBe(1);
+    expect(result.memoryContent).toContain(
+      path.relative(cwd, dialFile).toString(),
+    );
+    expect(result.memoryContent).toContain('Dial-specific instructions');
+  });
+
+  it('loads DIAL.md before AGENTS.md when both default files are present', async () => {
+    await createTestFile(
+      path.join(projectRoot, DEFAULT_CONTEXT_FILENAME),
+      'Dial-specific instructions',
+    );
+    await createTestFile(
+      path.join(projectRoot, 'AGENTS.md'),
+      'Shared agent instructions',
+    );
+
+    const result = await loadServerHierarchicalMemory(
+      cwd,
+      [],
+      false,
+      new FileDiscoveryService(projectRoot),
+      [],
+      DEFAULT_FOLDER_TRUST,
+    );
+
+    expect(result.fileCount).toBe(2);
+    const dialIndex = result.memoryContent.indexOf(
+      'Dial-specific instructions',
+    );
+    const agentsIndex = result.memoryContent.indexOf(
+      'Shared agent instructions',
+    );
+    expect(dialIndex).toBeGreaterThanOrEqual(0);
+    expect(agentsIndex).toBeGreaterThanOrEqual(0);
+    expect(dialIndex).toBeLessThan(agentsIndex);
+  });
+
+  it('uses an explicit context filename instead of the default filename list', async () => {
+    const customFilename = 'CUSTOM_CONTEXT.md';
+    setGeminiMdFilename(customFilename);
+
+    await createTestFile(
+      path.join(projectRoot, DEFAULT_CONTEXT_FILENAME),
+      'Dial-specific instructions',
+    );
+    await createTestFile(
+      path.join(projectRoot, 'AGENTS.md'),
+      'Shared agent instructions',
+    );
+    await createTestFile(
+      path.join(projectRoot, customFilename),
+      'Custom context instructions',
+    );
+
+    const result = await loadServerHierarchicalMemory(
+      cwd,
+      [],
+      false,
+      new FileDiscoveryService(projectRoot),
+      [],
+      DEFAULT_FOLDER_TRUST,
+    );
+
+    expect(result.fileCount).toBe(1);
+    expect(result.memoryContent).toContain('Custom context instructions');
+    expect(result.memoryContent).not.toContain('Dial-specific instructions');
+    expect(result.memoryContent).not.toContain('Shared agent instructions');
+  });
+
+  it('keeps DIAL.md as the save_memory target when default filenames are active', () => {
+    expect(getAllGeminiMdFilenames()).toEqual([
+      DEFAULT_CONTEXT_FILENAME,
+      'AGENTS.md',
+    ]);
+    expect(getCurrentGeminiMdFilename()).toBe(DEFAULT_CONTEXT_FILENAME);
   });
 
   it('should load only the global context file if present and others are not (default filename)', async () => {

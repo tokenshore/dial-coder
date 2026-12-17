@@ -13,7 +13,7 @@ import {
   DEFAULT_MEMORY_FILE_FILTERING_OPTIONS,
   EditTool,
   FileDiscoveryService,
-  getCurrentGeminiMdFilename,
+  DEFAULT_CONTEXT_FILENAMES,
   loadServerHierarchicalMemory,
   setGeminiMdFilename as setServerGeminiMdFilename,
   ShellTool,
@@ -598,14 +598,11 @@ export async function loadCliConfig(
     (_, i) => allExtensions[i].isActive,
   );
 
-  // Set the context filename BEFORE loading memory, since loadHierarchicalGeminiMemory
-  // uses the filename to discover memory files. We also pass contextFileName to Config
-  // below for consistency (Config calls setGeminiMdFilename in its constructor).
-  //
-  // This dual-set pattern exists because memory loading must happen before Config creation
-  // (Config receives the loaded memory content), but filename must be set before memory loading.
+  // Set the context filename(s) BEFORE loading memory, since discovery uses them
+  // to find context files. An explicit setting replaces the defaults; otherwise
+  // load DIAL.md first and AGENTS.md second.
   const contextFileName =
-    settings.context?.fileName || getCurrentGeminiMdFilename();
+    settings.context?.fileName || DEFAULT_CONTEXT_FILENAMES;
   setServerGeminiMdFilename(contextFileName);
 
   const extensionContextFilePaths = activeExtensions.flatMap(
