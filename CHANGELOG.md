@@ -1,5 +1,26 @@
 # Changelog
 
+New entries follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+with `## [X.Y.Z] - YYYY-MM-DD` headings. The release workflow uses the section
+matching the pushed tag as the release notes. The `0.0.x` sections below are
+older history kept as written.
+
+## [Unreleased]
+
+### Added
+
+- `AGENTS.md` is read as project context by default, alongside `DIAL.md`
+  (#118).
+- Ollama Cloud support.
+
+### Changed
+
+- Renamed from Qwen Code to Dial Coder throughout: the settings directory is
+  `.dial`, the ignore file is `.dialignore`, and the setting is
+  `respectDialIgnore`.
+- User documentation moved to `documentation/`; repository links point to
+  `tokenshore/dial-coder`.
+
 ## 0.0.14
 
 - Added plan mode support for task planning
