@@ -6,6 +6,9 @@ on:
     - cron: '45 1 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: 'read'
+
 jobs:
   no-response:
     runs-on: 'ubuntu-latest'

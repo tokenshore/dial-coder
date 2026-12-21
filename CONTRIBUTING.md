@@ -278,6 +278,15 @@ Container-based sandboxing mounts the project directory (and system temp directo
 
 All sandboxing methods, including macOS Seatbelt using `*-proxied` profiles, support restricting outbound network traffic through a custom proxy server that can be specified as `DIAL_SANDBOX_PROXY_COMMAND=<command>`, where `<command>` must start a proxy server that listens on `:::8877` for relevant requests. See `documentation/docs/reference/proxy-script.md` for a minimal proxy that only allows `HTTPS` connections to `example.com:443` (e.g. `curl https://example.com`) and declines all other requests. The proxy is started and stopped automatically alongside the sandbox.
 
+## Releasing
+
+1. Move the `## [Unreleased]` entries in `CHANGELOG.md` into a new
+   `## [X.Y.Z] - YYYY-MM-DD` section and merge that to `main`.
+2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. The release workflow creates the GitHub Release with that changelog section
+   as its notes. If the section is missing, the workflow fails and no release
+   is created.
+
 ## Manual Publish
 
 We publish an artifact for each commit to our internal registry. But if you need to manually cut a local build, then run the following commands:
